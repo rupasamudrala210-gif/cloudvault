@@ -33,3 +33,4 @@ services:
       - DEBUG=1
     volumes:
       - "./localstack:/var/lib/localstack"
+      - "./localstack-init:/etc/localstack/init/ready.d"

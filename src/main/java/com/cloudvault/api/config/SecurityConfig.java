@@ -8,20 +8,31 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
 
+import org.springframework.core.env.Environment;
+import java.util.Arrays;
+
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, Environment env) throws Exception {
+        boolean isLocal = Arrays.asList(env.getActiveProfiles()).contains("local");
+
         http
             .csrf(AbstractHttpConfigurer::disable)
-            .authorizeHttpRequests(authz -> authz
-                .requestMatchers("/actuator/health", "/actuator/info").permitAll()
-                .anyRequest().authenticated()
-            )
-            .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> {}));
+            .authorizeHttpRequests(authz -> {
+                authz.requestMatchers("/actuator/health", "/actuator/info", "/", "/index.html", "/css/**", "/js/**").permitAll();
+                if (isLocal) {
+                    authz.anyRequest().permitAll();
+                } else {
+                    authz.anyRequest().authenticated();
+                }
+            });
+
+        if (!isLocal) {
+            http.oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> {}));
+        }
         
         return http.build();
     }
