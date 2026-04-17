@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  api:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_HOST=mysql
+      - DB_USER=root
+      - DB_PASSWORD=root
+      - AWS_S3_ENDPOINT=http://localstack:4566
+      - AWS_ACCESS_KEY=test
+      - AWS_SECRET_KEY=test
+    depends_on:
+      - mysql
+      - localstack
+
+  mysql:
+    image: mysql:8.0
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=cloudvault
+
+  localstack:
+    image: localstack/localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3,lambda,cloudwatch
+      - DEBUG=1
+    volumes:
+      - "./localstack:/var/lib/localstack"

@@ -1,0 +1,45 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: cloudvault-api
+  
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:3306/cloudvault?useSSL=false&serverTimezone=UTC
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${OAUTH_ISSUER_URI:https://your-oauth-provider.com/issuer}
+
+cloud:
+  aws:
+    region:
+      static: ${AWS_REGION:us-east-1}
+    credentials:
+      access-key: ${AWS_ACCESS_KEY:local_access_key}
+      secret-key: ${AWS_SECRET_KEY:local_secret_key}
+    s3:
+      endpoint: ${AWS_S3_ENDPOINT:http://localhost:4566} # LocalStack default
+      bucket-name: ${S3_BUCKET_NAME:cloudvault-bucket}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: always
